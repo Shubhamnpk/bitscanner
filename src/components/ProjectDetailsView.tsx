@@ -407,7 +407,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
               data-testid="project-export-btn"
               aria-label="Export project"
               title="Export"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-white hover:bg-accent-strong active:scale-[0.98] transition-colors cursor-pointer shrink-0 shadow-xs"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-action text-accent-ink hover:bg-accent-action-hover active:scale-[0.98] transition-colors cursor-pointer shrink-0 shadow-xs"
             >
               <Download className="h-4.5 w-4.5" aria-hidden="true" />
             </button>
@@ -418,11 +418,11 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
         {isSelecting && (
           <div
             data-testid="project-bulk-bar"
-            className="border-t border-line bg-slate-900 text-white dark:border-slate-800 dark:bg-slate-950 animate-sheet-up"
+            className="border-t border-line bg-[#0f172a] text-white dark:bg-surface dark:text-ink animate-sheet-up"
           >
             <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
               <div className="flex items-center gap-3 text-xs">
-                <span className="font-semibold tabular-nums text-white">
+                <span role="status" className="font-semibold tabular-nums text-white dark:text-ink-strong">
                   {selectedIds.length} of {document.pages.length} selected
                 </span>
                 <button
@@ -431,7 +431,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
                     haptics.tap();
                     setSelectedIds(allSelected ? [] : document.pages.map((p) => p.id));
                   }}
-                  className="font-medium text-teal-300 hover:text-teal-200 cursor-pointer"
+                  className="font-medium text-teal-300 hover:text-teal-200 dark:text-accent-strong dark:hover:text-accent-text cursor-pointer"
                 >
                   {allSelected ? 'Clear all' : 'Select all'}
                 </button>
@@ -445,7 +445,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
                     onClick={handleShareSelected}
                     aria-label="Share selected pages"
                     title="Share selected"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-teal-400/40 bg-teal-500/20 px-2.5 text-xs font-semibold text-teal-200 hover:bg-teal-500/30 active:scale-95 transition-all cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-teal-400/40 bg-teal-500/20 px-2.5 text-xs font-semibold text-teal-200 hover:bg-teal-500/30 dark:border-line-strong dark:bg-surface-muted dark:text-ink-strong dark:hover:bg-surface-subtle active:scale-95 transition-colors cursor-pointer"
                   >
                     <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Share</span>
@@ -458,7 +458,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
                   onClick={handleExportSelected}
                   aria-label="Export selected pages"
                   title="Export selected"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white hover:bg-teal-500 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent bg-accent-action px-2.5 text-xs font-semibold text-accent-ink hover:bg-accent-action-hover dark:border-accent-line dark:bg-accent-soft dark:text-accent-text dark:hover:bg-accent-line active:scale-95 transition-colors cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Export</span>
@@ -469,7 +469,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
                   type="button"
                   onClick={handleDeleteSelected}
                   aria-label="Delete selected pages"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-red-600/90 px-3 text-xs font-semibold text-white hover:bg-red-500 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 dark:border-danger-line dark:bg-danger-soft dark:text-danger-text dark:hover:bg-danger-line active:scale-95 transition-colors cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
@@ -482,7 +482,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
                   type="button"
                   onClick={() => setSelectedIds([])}
                   aria-label="Exit selection"
-                  className="inline-flex h-8 items-center rounded-lg border border-white/20 px-2.5 text-xs font-semibold text-white/90 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex h-8 items-center rounded-lg border border-white/20 px-2.5 text-xs font-semibold text-white/90 hover:bg-white/10 dark:border-line-strong dark:text-ink-soft dark:hover:bg-surface-subtle active:scale-95 transition-colors cursor-pointer"
                 >
                   Done
                 </button>
@@ -642,7 +642,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
                       aria-hidden="true"
                       className={`pointer-events-none absolute right-3.5 top-3.5 flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors shadow-xs ${
                         isSelected
-                          ? 'border-accent bg-accent text-white'
+                          ? 'border-accent bg-accent-action text-accent-ink'
                           : 'border-slate-400 bg-surface/95 text-transparent dark:border-slate-600 dark:bg-slate-800/95'
                       }`}
                     >
@@ -796,7 +796,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
               }}
               data-testid="project-fab-scan"
               aria-label="Scan new page"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-xs font-bold text-white hover:bg-accent-strong active:scale-[0.98] transition-all cursor-pointer shrink-0 shadow-xs"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent-action px-4 text-xs font-bold text-accent-ink hover:bg-accent-action-hover active:scale-[0.98] transition-all cursor-pointer shrink-0 shadow-xs"
             >
               <Camera className="h-4 w-4" aria-hidden="true" />
               <span>Scan Page</span>
@@ -848,7 +848,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
                 disabled={ocrRunning}
                 onClick={handleRunProjectOcr}
                 data-testid="project-run-ocr-all-btn"
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-xs font-bold text-white hover:bg-accent-strong disabled:opacity-60 cursor-pointer shadow-xs"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent-action px-4 text-xs font-bold text-accent-ink hover:bg-accent-action-hover disabled:opacity-60 cursor-pointer shadow-xs"
               >
                 {ocrRunning ? (
                   <>

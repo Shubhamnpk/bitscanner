@@ -1395,7 +1395,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 data-testid="view-export-btn"
                 aria-label="Export document"
                 title="Export"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white hover:bg-accent-strong active:scale-[0.98] cursor-pointer shrink-0"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-accent-action text-accent-ink hover:bg-accent-action-hover active:scale-[0.98] cursor-pointer shrink-0"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1503,7 +1503,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 type="button"
                 onClick={handleSaveEdits}
                 data-testid="save-edits-btn"
-                className="inline-flex h-9 lg:h-auto items-center gap-1.5 rounded-xl lg:rounded-lg bg-accent px-3 lg:px-4 lg:py-1.5 text-xs font-bold text-white hover:bg-accent-strong active:scale-[0.98] transition-all cursor-pointer shrink-0"
+                className="inline-flex h-9 lg:h-auto items-center gap-1.5 rounded-xl lg:rounded-lg bg-accent-action px-3 lg:px-4 lg:py-1.5 text-xs font-bold text-accent-ink hover:bg-accent-action-hover active:scale-[0.98] transition-all cursor-pointer shrink-0"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Save</span>
@@ -1582,7 +1582,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   <div className="mt-1.5 flex items-center justify-between px-1">
                     <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-medium text-ink-muted">
                       {document.pages.length > 1 && (
-                        <GripVertical className="h-3 w-3 text-slate-300 group-hover:text-ink-muted cursor-grab" aria-hidden="true" />
+                        <GripVertical className="h-3 w-3 text-ink-muted group-hover:text-ink-soft cursor-grab" aria-hidden="true" />
                       )}
                       <span>P{idx + 1}</span>
                     </span>
@@ -1641,7 +1641,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             (editorMode === 'edit' && drawTool !== 'none') ||
             Math.abs(zoomScale - 1) > 0.04) && (
             <div className="pointer-events-none absolute top-3 inset-x-0 z-20 flex justify-center px-3">
-              <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/90 px-3 py-1 text-xs text-slate-100 shadow-lg backdrop-blur-xs">
+              <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-[#0f172a]/95 px-3 py-1 text-xs text-slate-100 shadow-lg backdrop-blur-xs">
                 {appliedAllNotice && !processingPage && (
                   <span className="inline-flex items-center gap-1 font-medium text-teal-300">
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1668,7 +1668,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                     className="inline-flex items-center gap-1.5 font-mono-tabular text-teal-300 hover:text-white cursor-pointer"
                   >
                     <span>{Math.round(zoomScale * 100)}%</span>
-                    <span className="text-ink-faint">· Reset</span>
+                    <span className="text-slate-400">· Reset</span>
                   </button>
                 )}
               </div>
@@ -1991,10 +1991,9 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                                 }}
                                 aria-label="Inline text annotation editor"
                                 style={{
-                                  color: ann.color || '#b91c1c',
                                   fontSize: `${scaledFontPx}px`,
                                 }}
-                                className="w-full rounded bg-surface/95 px-1 font-bold leading-tight outline-2 outline-teal-500"
+                                className="w-full rounded bg-surface px-1 text-ink font-bold leading-tight outline-2 outline-teal-500"
                               />
                             ) : (
                               <div
@@ -2661,7 +2660,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                               <img
                                 src={sig.dataUrl}
                                 alt={sig.label}
-                                className="h-8 w-20 object-contain bg-surface-muted rounded border border-line-soft"
+                                className="h-8 w-20 object-contain bg-white rounded border border-line-soft"
                               />
                               <span className="text-xs font-medium text-ink-strong truncate">
                                 Place &ldquo;{sig.label}&rdquo;
@@ -2725,7 +2724,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                       <button
                         type="button"
                         onClick={addTextStamp}
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 dark:bg-accent dark:hover:bg-accent-strong cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1 rounded-lg bg-ink px-3 py-1.5 text-xs font-medium text-surface hover:bg-ink-strong dark:bg-accent-action dark:text-accent-ink dark:hover:bg-accent-action-hover cursor-pointer transition-colors"
                       >
                         <Type className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Add Text</span>
@@ -2812,6 +2811,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                                   key={hex}
                                   type="button"
                                   aria-label={`Stroke color ${hex}`}
+                                  aria-pressed={current === hex}
                                   onClick={() =>
                                     drawTool === 'highlighter'
                                       ? setStrokeColor(hex)
@@ -2819,7 +2819,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                                   }
                                   style={{ backgroundColor: hex }}
                                   className={`h-5 w-5 rounded-full border-2 cursor-pointer ${
-                                    current === hex ? 'border-slate-900 scale-110' : 'border-white'
+                                    current === hex ? 'border-white ring-2 ring-accent-strong ring-offset-1 ring-offset-surface scale-110' : 'border-white'
                                   }`}
                                 />
                               );
@@ -2835,10 +2835,11 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                                 key={sz}
                                 type="button"
                                 onClick={() => setStrokeSize(sz)}
+                                aria-pressed={strokeSize === sz}
                                 className={`rounded px-2 py-0.5 text-[11px] font-medium capitalize cursor-pointer transition-colors ${
                                   strokeSize === sz
-                                    ? 'bg-slate-900 text-white dark:bg-accent dark:text-white'
-                                    : 'bg-surface text-ink-muted border border-line dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+                                    ? 'bg-ink text-surface dark:bg-accent-action dark:text-accent-ink'
+                                    : 'bg-surface text-ink-muted border border-line'
                                 }`}
                               >
                                 {sz}
@@ -2939,10 +2940,11 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                           type="button"
                           onClick={() => updateWatermark({ color: hex })}
                           aria-label={`Watermark color ${hex}`}
+                          aria-pressed={activePage.watermark.color === hex}
                           style={{ backgroundColor: hex }}
                           className={`h-6 w-6 rounded-full border-2 cursor-pointer ${
                             activePage.watermark.color === hex
-                              ? 'border-accent scale-110'
+                              ? 'border-white ring-2 ring-accent-strong ring-offset-1 ring-offset-surface scale-110'
                               : 'border-white'
                           }`}
                         />
@@ -3159,7 +3161,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                       setRecropQuad(activePage.quad);
                       setRecropOpen(true);
                     }}
-                    className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 text-xs font-bold text-white shadow-2xs hover:bg-accent-strong active:scale-[0.98] cursor-pointer"
+                    className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-accent-action px-3 text-xs font-bold text-accent-ink shadow-2xs hover:bg-accent-action-hover active:scale-[0.98] cursor-pointer"
                   >
                     <Crop className="h-4 w-4" aria-hidden="true" />
                     <span>Re-Crop Borders</span>
@@ -3423,7 +3425,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                       <button
                         type="button"
                         onClick={() => setSignatureModalOpen(true)}
-                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl bg-accent px-3 text-xs font-semibold text-white cursor-pointer"
+                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl bg-accent-action px-3 text-xs font-semibold text-accent-ink cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>New Signature</span>
@@ -3435,7 +3437,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                           onClick={() => placeSignature(sig)}
                           className="flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-strong cursor-pointer"
                         >
-                          <img src={sig.dataUrl} alt={sig.label} className="h-5 w-10 object-contain" />
+                          <img src={sig.dataUrl} alt={sig.label} className="h-5 w-10 object-contain rounded bg-white" />
                           <span>+ {sig.label}</span>
                         </button>
                       ))}
@@ -3454,7 +3456,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                       <button
                         type="button"
                         onClick={() => addTextStamp()}
-                        className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-accent dark:hover:bg-accent-strong cursor-pointer transition-colors"
+                        className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-ink px-3.5 text-xs font-semibold text-surface hover:bg-ink-strong dark:bg-accent-action dark:text-accent-ink dark:hover:bg-accent-action-hover cursor-pointer transition-colors"
                       >
                         <Type className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Add</span>
@@ -3834,7 +3836,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   type="button"
                   onClick={handleApplyRecrop}
                   data-testid="apply-recrop-btn"
-                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-accent-strong cursor-pointer"
+                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent-action px-5 text-xs sm:text-sm font-bold text-accent-ink shadow-sm hover:bg-accent-action-hover cursor-pointer"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Apply Perspective Crop</span>
@@ -3879,7 +3881,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 type="button"
                 data-testid="confirm-save-btn"
                 onClick={handleSaveEdits}
-                className="min-h-[44px] w-full rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-strong cursor-pointer"
+                className="min-h-[44px] w-full rounded-xl bg-accent-action px-4 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-action-hover cursor-pointer"
               >
                 {isDraftScan ? 'Save to Library' : 'Save Changes'}
               </button>

@@ -196,6 +196,9 @@ input[type="range"].studio-slider::-moz-range-thumb {
   --c-accent-strong: #0f766e;
   --c-accent-soft: #f0fdfa;
   --c-accent-ink: #ffffff;
+  /* Filled controls need their own contrast-safe accent, not the icon tint. */
+  --c-accent-action: #0f766e;
+  --c-accent-action-hover: #115e59;
   --c-accent-text: #115e59;
   --c-accent-line: #99f6e4;
 
@@ -239,6 +242,8 @@ input[type="range"].studio-slider::-moz-range-thumb {
   --c-accent-strong: #5eead4;
   --c-accent-soft: rgba(13, 148, 136, 0.18);
   --c-accent-ink: #042f2e;
+  --c-accent-action: #14b8a6;
+  --c-accent-action-hover: #5eead4;
   --c-accent-text: #ccfbf1;
   --c-accent-line: rgba(45, 212, 191, 0.28);
   --c-danger: #f87171;
@@ -279,6 +284,8 @@ input[type="range"].studio-slider::-moz-range-thumb {
   --color-accent-strong: var(--c-accent-strong);
   --color-accent-soft: var(--c-accent-soft);
   --color-accent-ink: var(--c-accent-ink);
+  --color-accent-action: var(--c-accent-action);
+  --color-accent-action-hover: var(--c-accent-action-hover);
   --color-accent-text: var(--c-accent-text);
   --color-accent-line: var(--c-accent-line);
   --color-danger: var(--c-danger);

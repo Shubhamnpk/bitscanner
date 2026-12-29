@@ -244,10 +244,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <button
                     type="button"
                     onClick={handleSelectAll}
+                    aria-pressed={resolvedSelected.length === totalPages}
                     className={`rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
                       resolvedSelected.length === totalPages
-                        ? 'bg-slate-900 text-white dark:bg-accent dark:text-white'
-                        : 'bg-surface border border-line text-ink-soft dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+                        ? 'bg-ink text-surface dark:bg-accent-action dark:text-accent-ink'
+                        : 'bg-surface border border-line text-ink-soft'
                     }`}
                   >
                     All
@@ -255,11 +256,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <button
                     type="button"
                     onClick={handleSelectCurrent}
+                    aria-pressed={resolvedSelected.length === 1 && resolvedSelected[0] === Math.min(activePageIndex, totalPages - 1)}
                     className={`rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
                       resolvedSelected.length === 1 &&
                       resolvedSelected[0] === Math.min(activePageIndex, totalPages - 1)
-                        ? 'bg-slate-900 text-white dark:bg-accent dark:text-white'
-                        : 'bg-surface border border-line text-ink-soft dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+                        ? 'bg-ink text-surface dark:bg-accent-action dark:text-accent-ink'
+                        : 'bg-surface border border-line text-ink-soft'
                     }`}
                   >
                     Current (P{Math.min(activePageIndex, totalPages - 1) + 1})
@@ -292,7 +294,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         P{idx + 1}
                       </span>
                       {isSelected && (
-                        <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white shadow-xs">
+                        <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent-action text-accent-ink shadow-xs">
                           <Check className="h-2.5 w-2.5" aria-hidden="true" />
                         </span>
                       )}
@@ -525,7 +527,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             disabled={exporting || wordInvalid}
             onClick={handleExport}
             data-testid="export-confirm-btn"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-45 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent-action px-5 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-action-hover disabled:opacity-45 cursor-pointer"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>{exporting ? progressText || 'Exporting...' : primaryCtaLabel}</span>

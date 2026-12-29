@@ -201,7 +201,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
               type="button"
               onClick={handleSave}
               data-testid="project-edit-save-btn"
-              className="inline-flex min-h-[44px] flex-1 max-w-[180px] items-center justify-center rounded-xl bg-accent px-5 text-xs font-bold text-white hover:bg-accent-strong active:scale-[0.98] transition-all cursor-pointer"
+              className="inline-flex min-h-[44px] flex-1 max-w-[180px] items-center justify-center rounded-xl bg-accent-action px-5 text-xs font-bold text-accent-ink hover:bg-accent-action-hover active:scale-[0.98] transition-all cursor-pointer"
             >
               Save Changes
             </button>

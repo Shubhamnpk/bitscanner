@@ -116,10 +116,11 @@ export const OverlayPropertiesBar: React.FC<OverlayPropertiesBarProps> = ({
                   type="button"
                   onClick={() => onUpdate({ color: hex })}
                   aria-label={`Set text color ${hex}`}
+                  aria-pressed={(annotation.color || '#b91c1c') === hex}
                   style={{ backgroundColor: hex }}
                   className={`h-5 w-5 rounded-full border-2 cursor-pointer transition-transform ${
                     (annotation.color || '#b91c1c') === hex
-                      ? 'border-slate-900 scale-110'
+                      ? 'border-white ring-2 ring-accent-strong ring-offset-1 ring-offset-surface scale-110'
                       : 'border-white'
                   }`}
                 />
@@ -171,10 +172,11 @@ export const OverlayPropertiesBar: React.FC<OverlayPropertiesBarProps> = ({
                   key={s.id}
                   type="button"
                   onClick={() => onUpdate({ shapeKind: s.id })}
+                  aria-pressed={active}
                   className={`flex flex-col items-center justify-center gap-0.5 rounded-lg border py-1 text-[10px] font-semibold cursor-pointer ${
                     active
-                      ? 'border-accent bg-surface text-accent-text shadow-2xs'
-                      : 'border-line bg-white/70 text-ink-muted'
+                      ? 'border-accent bg-accent-soft text-accent-text shadow-2xs'
+                      : 'border-line bg-surface text-ink-soft hover:bg-surface-muted'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -191,10 +193,11 @@ export const OverlayPropertiesBar: React.FC<OverlayPropertiesBarProps> = ({
                   type="button"
                   onClick={() => onUpdate({ color: hex })}
                   aria-label={`Set shape color ${hex}`}
+                  aria-pressed={(annotation.color || '#0f766e') === hex}
                   style={{ backgroundColor: hex }}
                   className={`h-5 w-5 rounded-full border-2 cursor-pointer ${
                     (annotation.color || '#0f766e') === hex
-                      ? 'border-slate-900 scale-110'
+                      ? 'border-white ring-2 ring-accent-strong ring-offset-1 ring-offset-surface scale-110'
                       : 'border-white'
                   }`}
                 />
@@ -213,7 +216,7 @@ export const OverlayPropertiesBar: React.FC<OverlayPropertiesBarProps> = ({
                 }
                 className={`rounded-lg border px-2 py-1 text-[10px] font-semibold cursor-pointer ${
                   annotation.fillColor && annotation.fillColor !== 'transparent'
-                    ? 'border-accent bg-accent text-white'
+                    ? 'border-accent bg-accent-action text-accent-ink'
                     : 'border-line bg-surface text-ink-soft'
                 }`}
               >
@@ -361,10 +364,11 @@ export const OverlayPropertiesBar: React.FC<OverlayPropertiesBarProps> = ({
               <button
                 type="button"
                 onClick={() => onUpdate({ color: '#09090b' })}
+                aria-pressed={(annotation.color || '#09090b') === '#09090b'}
                 className={`rounded-lg border py-1.5 text-[11px] font-semibold cursor-pointer ${
                   (annotation.color || '#09090b') === '#09090b'
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-teal-500 dark:bg-accent dark:text-white'
-                    : 'border-line bg-surface text-ink-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'border-ink bg-ink text-surface dark:border-accent dark:bg-accent-action dark:text-accent-ink'
+                    : 'border-line bg-surface text-ink-soft'
                 }`}
               >
                 Blackout
@@ -372,10 +376,11 @@ export const OverlayPropertiesBar: React.FC<OverlayPropertiesBarProps> = ({
               <button
                 type="button"
                 onClick={() => onUpdate({ color: '#ffffff' })}
+                aria-pressed={annotation.color === '#ffffff'}
                 className={`rounded-lg border py-1.5 text-[11px] font-semibold cursor-pointer ${
                   annotation.color === '#ffffff'
-                    ? 'border-accent bg-accent-soft text-accent-text dark:border-teal-400 dark:bg-teal-500/20 dark:text-teal-200'
-                    : 'border-line bg-surface text-ink-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'border-accent bg-accent-soft text-accent-text'
+                    : 'border-line bg-surface text-ink-soft'
                 }`}
               >
                 White-Out

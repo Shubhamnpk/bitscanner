@@ -170,10 +170,11 @@ export const OcrDocumentViewer: React.FC<OcrDocumentViewerProps> = ({
                 type="button"
                 data-testid={`ocr-layout-${mode.id}`}
                 onClick={() => onChangeLayoutMode(mode.id)}
+                aria-pressed={ocrLayoutMode === mode.id}
                 className={`flex-1 rounded-lg py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                   ocrLayoutMode === mode.id
-                    ? 'bg-surface text-accent-text shadow-xs dark:bg-accent dark:text-white'
-                    : 'text-ink-muted hover:text-ink dark:text-ink-faint dark:hover:text-white'
+                    ? 'bg-surface text-accent-text shadow-xs dark:bg-accent-action dark:text-accent-ink'
+                    : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 {mode.label}
@@ -229,10 +230,11 @@ export const OcrDocumentViewer: React.FC<OcrDocumentViewerProps> = ({
             type="button"
             data-testid="ocr-tab-layout"
             onClick={() => setActiveTab('layout')}
+            aria-pressed={activeTab === 'layout'}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'layout'
-                ? 'bg-surface text-accent-text shadow-xs dark:bg-accent dark:text-white'
-                : 'text-ink-muted hover:text-ink dark:text-ink-faint dark:hover:text-white'
+                ? 'bg-surface text-accent-text shadow-xs dark:bg-accent-action dark:text-accent-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
             {hasTables ? (
@@ -246,10 +248,11 @@ export const OcrDocumentViewer: React.FC<OcrDocumentViewerProps> = ({
             type="button"
             data-testid="ocr-tab-plain"
             onClick={() => setActiveTab('plain')}
+            aria-pressed={activeTab === 'plain'}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'plain'
-                ? 'bg-surface text-accent-text shadow-xs dark:bg-accent dark:text-white'
-                : 'text-ink-muted hover:text-ink dark:text-ink-faint dark:hover:text-white'
+                ? 'bg-surface text-accent-text shadow-xs dark:bg-accent-action dark:text-accent-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
             <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,10 +262,11 @@ export const OcrDocumentViewer: React.FC<OcrDocumentViewerProps> = ({
             type="button"
             data-testid="ocr-tab-fields"
             onClick={() => setActiveTab('fields')}
+            aria-pressed={activeTab === 'fields'}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'fields'
-                ? 'bg-surface text-accent-text shadow-xs dark:bg-accent dark:text-white'
-                : 'text-ink-muted hover:text-ink dark:text-ink-faint dark:hover:text-white'
+                ? 'bg-surface text-accent-text shadow-xs dark:bg-accent-action dark:text-accent-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -529,7 +533,7 @@ export const OcrDocumentViewer: React.FC<OcrDocumentViewerProps> = ({
               type="button"
               onClick={() => setExportMenuOpen(false)}
               aria-label="Close OCR export formats"
-              className="rounded-lg p-1 text-ink-faint hover:bg-slate-200/70 hover:text-ink-soft cursor-pointer"
+              className="rounded-lg p-1 text-ink-faint hover:bg-surface-subtle hover:text-ink-soft cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -648,7 +652,7 @@ export const OcrDocumentViewer: React.FC<OcrDocumentViewerProps> = ({
             data-testid="ocr-open-export-btn"
             onClick={() => setExportMenuOpen((v) => !v)}
             aria-expanded={exportMenuOpen}
-            className="inline-flex min-h-[42px] flex-[1.2] items-center justify-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-bold text-white hover:bg-accent-strong active:scale-[0.98] transition cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-[42px] flex-[1.2] items-center justify-center gap-1.5 rounded-xl bg-accent-action px-3 text-xs font-bold text-accent-ink hover:bg-accent-action-hover active:scale-[0.98] transition cursor-pointer whitespace-nowrap"
           >
             <FileDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>

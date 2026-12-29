@@ -293,10 +293,11 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({
                   key={c.id}
                   type="button"
                   aria-label={c.label}
+                  aria-pressed={inkColor === c.hex}
                   onClick={() => setInkColor(c.hex)}
                   style={{ backgroundColor: c.hex }}
                   className={`h-6 w-6 rounded-full border-2 cursor-pointer ${
-                    inkColor === c.hex ? 'border-teal-500 scale-110' : 'border-white shadow-xs'
+                    inkColor === c.hex ? 'border-white ring-2 ring-accent-strong ring-offset-1 ring-offset-surface scale-110' : 'border-white shadow-xs'
                   }`}
                 />
               ))}
@@ -313,6 +314,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({
                   type="button"
                   data-testid={`sig-bg-${bg.id}`}
                   onClick={() => setBackgroundColor(bg.value)}
+                  aria-pressed={backgroundColor === bg.value}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                     backgroundColor === bg.value
                       ? 'border-accent bg-accent-soft text-accent-text'
@@ -460,7 +462,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({
               disabled={!isReady}
               onClick={handleSaveAsset}
               data-testid="sig-save-asset-btn"
-              className="min-h-[40px] rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-strong disabled:opacity-45 cursor-pointer"
+              className="min-h-[40px] rounded-lg bg-accent-action px-4 py-2 text-xs font-semibold text-accent-ink hover:bg-accent-action-hover disabled:opacity-45 cursor-pointer"
             >
               {primaryButtonLabel}
             </button>
