@@ -139,6 +139,7 @@ export interface ExportOptions {
 
 export type ActiveWorkspaceView =
   | 'library'
+  | 'writer'
   | 'project'
   | 'editor'
   | 'id_studio'

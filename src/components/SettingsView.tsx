@@ -844,7 +844,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <SettingsSection
           icon={Database}
           title="Data &amp; backup"
-          description="Export, import or clear this local workspace"
+          description="Export, import or clear scans and signatures. Written documents have separate backups."
           summary={`${documents.length} projects · ${formatByteSize(estimatedBytes)} · JSON & CSV`}
           forceOpen={searching}
         >
@@ -1211,14 +1211,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Erase everything
+              Erase scans
             </button>
           </div>
         }
       >
         <div className="rounded-xl border border-danger-line bg-danger-soft px-3.5 py-3 text-xs leading-relaxed text-danger-text">
           Every project, page, signature and OCR result in this browser is deleted. The three
-          sample documents are restored afterwards. Preferences and your profile stay as they are.
+          sample documents are restored afterwards. Preferences, your profile and written documents stay as they are.
         </div>
         <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
           Need to keep something? Cancel and export a JSON backup first.

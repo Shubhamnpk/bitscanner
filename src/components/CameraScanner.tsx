@@ -77,6 +77,7 @@ interface CameraScannerProps {
   autoEdgeDetect?: boolean;
   defaultFilenamePrefix?: string;
   onClose: () => void;
+  onUploadDocument?: (file: File) => Promise<string | undefined>;
   onCompletePages: (
     pages: ScannedPage[],
     meta: { title: string; folder: ScanDocument['folder']; appendToDocId?: string | null }
@@ -127,6 +128,7 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
   autoEdgeDetect = true,
   defaultFilenamePrefix = 'Scan_',
   onClose,
+  onUploadDocument,
   onCompletePages,
   onCompleteIdPair,
   onQrFileReceived,
@@ -209,6 +211,7 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
   const [selectedQueueIdx, setSelectedQueueIdx] = useState(0);
   const [retakeTargetIdx, setRetakeTargetIdx] = useState<number | null>(null);
   const [detecting, setDetecting] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [processing, setProcessing] = useState(false);
 
   const commitQueue = useCallback((next: QueuedCapture[]) => {
@@ -930,7 +933,7 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
     await ingestCapturedUrl(capturedUrl, label, isMultiMode);
   };
 
-  const handleGalleryUpload = async (files: FileList | null) => {
+  const handleGalleryUpload = async (files: FileList | File[] | null) => {
     if (!files || files.length === 0) return;
     haptics.tap();
     const list = Array.from(files);
@@ -1048,6 +1051,42 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
       setDetecting(false);
     }
   };
+
+  const allowDocumentUpload = !!onUploadDocument && !appendTargetDocId && retakeTargetIdx === null && ['auto','docs'].includes(scanMode);
+  async function handleLocalUpload(files: File[]) {
+    if (!files.length) return;
+    setUploadError('');
+    const list = Array.from(files);
+    if (!allowDocumentUpload) { await handleGalleryUpload(files); return; }
+    const extension = (file: File) => file.name.split('.').pop()?.toLowerCase() || '';
+    const isImage = (file: File) => ['jpg','jpeg','png','webp'].includes(extension(file)) || file.type.startsWith('image/');
+    const allImages = list.every(isImage);
+    if (!allImages && (list.length !== 1 || !['pdf','docx','txt'].includes(extension(list[0])))) {
+      setUploadError('Choose images together or a single PDF, DOCX or TXT file.'); return;
+    }
+    if (list.some(file => !file.size || file.size > 20 * 1024 * 1024) || list.reduce((total,file) => total + file.size,0) > 80 * 1024 * 1024) {
+      setUploadError('Choose non-empty files of up to 20 MB each (80 MB total).'); return;
+    }
+    if (!allImages) {
+      if (queueRef.current.length) { setUploadError('Finish or cancel the current captured pages before importing a separate document.'); return; }
+      const error = await onUploadDocument!(list[0]);
+      if (error) setUploadError(error);
+      return;
+    }
+    // Preserve existing native photo queue, retake and crop behavior after validation.
+    setDetecting(true);
+    try {
+      for (const file of list) {
+        const url = URL.createObjectURL(file);
+        try {
+          const image = await loadImage(url);
+          if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth * image.naturalHeight > 40_000_000) throw new Error('Choose an image no larger than 40 megapixels.');
+        } finally { URL.revokeObjectURL(url); }
+      }
+      await handleGalleryUpload(files);
+    } catch (error) { setUploadError(error instanceof Error ? error.message : 'Could not open the selected image.'); }
+    finally { setDetecting(false); }
+  }
 
   const handleRemoveQueueItem = (idx: number) => {
     haptics.warning();
@@ -2033,6 +2072,7 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
               })}
             </div>
 
+            {uploadError && <div role="alert" className="mx-auto mb-2 flex max-w-lg items-center justify-between gap-2 rounded-xl bg-red-950 px-3 py-2 text-xs text-red-100"><span>{uploadError}</span><button type="button" className="font-semibold underline" onClick={() => setUploadError('')}>Dismiss</button></div>}
             {/* Bottom 3-Slot Action Row: Gallery Upload | Center Shutter | Mode Action (Done / Multi / QR Reset) */}
             <div className="mx-auto flex max-w-lg items-center justify-between px-5">
               {/* Left: Gallery / QR Picture Upload */}
@@ -2049,14 +2089,15 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
                   )}
                 </span>
                 <span className="text-[11px] font-medium text-white/85">
-                  {scanMode === 'qr' ? 'Upload QR' : 'Upload'}
+                  {scanMode === 'qr' ? 'Upload QR' : allowDocumentUpload ? 'Upload file' : 'Upload photos'}
                 </span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={allowDocumentUpload ? 'image/*,.pdf,.docx,.txt' : 'image/*'}
                   multiple={scanMode !== 'qr'}
-                  aria-label={scanMode === 'qr' ? 'Upload QR code image' : 'Upload photos from device'}
-                  onChange={(e) => handleGalleryUpload(e.target.files)}
+                  disabled={detecting}
+                  aria-label={scanMode === 'qr' ? 'Upload QR code image' : allowDocumentUpload ? 'Upload document or photos' : 'Upload photos from device'}
+                  onChange={e => { const files = Array.from(e.currentTarget.files || []); e.currentTarget.value = ''; void handleLocalUpload(files); }}
                   className="sr-only"
                 />
               </label>

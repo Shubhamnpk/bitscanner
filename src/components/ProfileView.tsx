@@ -551,9 +551,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <ActionRow
             icon={Download}
             accent="bg-info-soft text-info"
-            title="Export local backup"
+            title="Export scan backup"
             description={
-              backupNotice || `Everything as JSON · about ${formatByteSize(estimatedBytes)}`
+              backupNotice || `Scans & signatures as JSON · about ${formatByteSize(estimatedBytes)}`
             }
             onClick={handleExportBackupJson}
             testId="profile-backup-btn"
@@ -659,7 +659,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div>
                 <div className="text-sm font-semibold text-danger-text">Erase local workspace</div>
                 <div className="mt-0.5 text-xs text-danger-text/80">
-                  Deletes every project &amp; signature in this browser .This cannot be undone.
+                  Deletes scan projects and signatures in this browser. Written documents are kept. This cannot be undone.
                 </div>
               </div>
             </div>
@@ -695,7 +695,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-3.5 text-xs font-bold text-white hover:bg-red-700 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Delete all</span>
+                  <span>Delete scans</span>
                 </button>
               </div>
             )}

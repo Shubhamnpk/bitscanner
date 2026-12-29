@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScanLine } from 'lucide-react';
+import { QuickCreateMenu } from './QuickCreateMenu';
 import type { ActiveWorkspaceView } from '../types/scanner';
 
 interface TopBarProps {
@@ -7,6 +7,7 @@ interface TopBarProps {
   hideAll?: boolean;
   onNavigate: (view: ActiveWorkspaceView) => void;
   onOpenNewScan: () => void;
+  onUploadDocument: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -14,6 +15,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   hideAll = false,
   onNavigate,
   onOpenNewScan,
+  onUploadDocument,
 }) => {
   if (hideAll) return null;
 
@@ -90,17 +92,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            data-testid="top-nav-new-scan"
-            onClick={onOpenNewScan}
-            className="inline-flex items-center gap-1.5 rounded-xl md:rounded-lg bg-accent px-3.5 py-1.5 md:px-4 md:py-2 text-xs md:text-sm font-semibold text-white hover:bg-accent-strong active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <ScanLine className="h-4 w-4" aria-hidden="true" />
-            <span>New Scan</span>
-          </button>
+        {/* The mobile bottom bar has the same plus menu. */}
+        <div className="hidden shrink-0 md:block">
+          <QuickCreateMenu onScan={onOpenNewScan} onUpload={onUploadDocument} />
         </div>
       </div>
     </header>

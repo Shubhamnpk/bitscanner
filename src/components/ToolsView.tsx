@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -60,6 +60,8 @@ interface ToolsViewProps {
   documents: ScanDocument[];
   favoriteTools: ToolId[];
   initialToolId?: ToolId | null;
+  initialPdfFile?: File | null;
+  onInitialPdfHandled?: () => void;
   onToggleFavoriteTool: (toolId: ToolId) => void;
   onLaunchIdStudio: () => void;
   onLaunchSignatureStudio: () => void;
@@ -86,6 +88,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   documents,
   favoriteTools,
   initialToolId = null,
+  initialPdfFile = null,
+  onInitialPdfHandled,
   onToggleFavoriteTool,
   onLaunchIdStudio,
   onLaunchSignatureStudio,
@@ -117,6 +121,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   const [pdfToImgFormat, setPdfToImgFormat] = useState<'png' | 'jpeg'>('png');
   const [pdfToImgBusy, setPdfToImgBusy] = useState(false);
   const [pdfToImgProgress, setPdfToImgProgress] = useState('');
+  const [pdfToImgError, setPdfToImgError] = useState('');
+  const handledInitialPdf = useRef<File | null>(null);
 
   // 3. Passport / PP Size state
   const [ppSourceUrl, setPpSourceUrl] = useState<string>('');
@@ -206,6 +212,40 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       reader.onloadend = () => resolve(String(reader.result || ''));
       reader.readAsDataURL(file);
     });
+
+  const loadPdfToImages = async (file: File, fromHome = false) => {
+    setPdfToImgError('');
+    setPdfToImgPages([]);
+    setPdfToImgBusy(true);
+    setPdfToImgName(file.name.replace(/\.pdf$/i, '') || 'pdf_pages');
+    setPdfToImgProgress('Loading PDF...');
+    try {
+      if (fromHome && file.size > 20 * 1024 * 1024) throw new Error('PDF exceeds the 20 MB upload limit.');
+      const pages = await renderPdfFileToImages(file, {
+        scale: 2.0,
+        format: pdfToImgFormat,
+        ...(fromHome ? { maxPages: 20, maxTotalPixels: 40_000_000 } : {}),
+        onProgress: (cur, tot) => setPdfToImgProgress(`Rendering page ${cur} of ${tot}...`),
+      });
+      if (!pages.length) throw new Error('No PDF pages could be rendered.');
+      setPdfToImgPages(pages);
+      haptics.success();
+    } catch (error) {
+      setPdfToImgError(error instanceof Error ? error.message : 'Could not open this PDF.');
+    } finally {
+      setPdfToImgBusy(false);
+      setPdfToImgProgress('');
+    }
+  };
+
+  useEffect(() => {
+    if (!initialPdfFile || initialPdfFile === handledInitialPdf.current) return;
+    handledInitialPdf.current = initialPdfFile;
+    setActiveTool('pdf_to_images');
+    void loadPdfToImages(initialPdfFile, true);
+    onInitialPdfHandled?.();
+    // Only a new supplied File starts the conversion.
+  }, [initialPdfFile]);
 
   // Handlers for Passport Photo generation
   const generatePassportOutputs = async (
@@ -406,21 +446,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           const file = e.target.files?.[0];
           e.target.value = '';
           if (!file) return;
-          setPdfToImgBusy(true);
-          setPdfToImgName(file.name.replace(/\.pdf$/i, '') || 'pdf_pages');
-          setPdfToImgProgress('Loading PDF...');
-          try {
-            const pages = await renderPdfFileToImages(file, {
-              scale: 2.0,
-              format: pdfToImgFormat,
-              onProgress: (cur, tot) => setPdfToImgProgress(`Rendering page ${cur} of ${tot}...`),
-            });
-            setPdfToImgPages(pages);
-            haptics.success();
-          } finally {
-            setPdfToImgBusy(false);
-            setPdfToImgProgress('');
-          }
+          await loadPdfToImages(file);
         }}
       />
 
@@ -897,6 +923,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 )}
               </div>
 
+              {pdfToImgError && <p role="alert" className="rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger-text">{pdfToImgError}</p>}
+              <p className="text-xs text-ink-muted">PDFs are rendered into image pages for scan editing and OCR, not native text editing. The original file stays unchanged.</p>
               {pdfToImgPages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-muted py-14 text-center px-4">
                   <FileImage className="h-9 w-9 text-slate-300 mb-2" aria-hidden="true" />

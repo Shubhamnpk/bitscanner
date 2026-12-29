@@ -60,6 +60,7 @@ interface LibraryViewProps {
   onEditProject?: (doc: ScanDocument) => void;
   onDeleteDocument: (docId: string) => void;
   onStartNewScan: () => void;
+  onOpenWriter?: () => void;
   onOpenIdStudio: () => void;
   onOpenToolsSpace?: (toolId?: ToolId) => void;
   onCreateSignature?: () => void;
@@ -91,6 +92,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   onEditProject,
   onDeleteDocument,
   onStartNewScan,
+  onOpenWriter,
   onOpenIdStudio,
   onOpenToolsSpace,
   onCreateSignature,
@@ -327,6 +329,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               </div>
             )}
           </section>
+        )}
+
+        {onOpenWriter && (
+          <button type="button" data-testid="open-writer" onClick={onOpenWriter}
+            className="mb-5 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-accent hover:bg-accent-soft/40 cursor-pointer">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-strong"><FilePlus2 className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-ink">Write a document</span><span className="block text-xs text-ink-muted">Create or manage editable drafts · Word & print</span></span>
+            <ChevronRight className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+          </button>
         )}
 
         {/* Mobile/Tablet Horizontal Folder Tabs */}

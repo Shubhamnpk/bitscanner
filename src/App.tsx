@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type {
   ActiveWorkspaceView,
   FolderId,
@@ -47,6 +47,9 @@ import { loadImage, perspectiveDewarp, processPagePipeline, renderPageThumbnail 
  */
 const ProjectDetailsView = lazy(() =>
   import('./components/ProjectDetailsView').then((m) => ({ default: m.ProjectDetailsView }))
+);
+const WriterView = lazy(() =>
+  import('./components/WriterView').then((m) => ({ default: m.WriterView }))
 );
 const DocumentEditor = lazy(() =>
   import('./components/DocumentEditor').then((m) => ({ default: m.DocumentEditor }))
@@ -144,6 +147,10 @@ export default function App() {
 
   const [activeView, setActiveView] = useState<ActiveWorkspaceView>('library');
   const [libraryInitialFolder, setLibraryInitialFolder] = useState<FolderId>('all');
+  const homeUploadRef = useRef<HTMLInputElement>(null);
+  const [writerInitialFile, setWriterInitialFile] = useState<File | null>(null);
+  const [toolsInitialPdf, setToolsInitialPdf] = useState<File | null>(null);
+  const [homeUploadError, setHomeUploadError] = useState('');
   const [toolsInitialId, setToolsInitialId] = useState<ToolId | null>(null);
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
   const [editorInitialMode, setEditorInitialMode] = useState<'view' | 'edit'>('view');
@@ -259,6 +266,46 @@ export default function App() {
     setScannerInitialSource(opts?.source ?? 'camera');
     setScannerInitialFiles(opts?.files ?? null);
     setScannerOpen(true);
+  };
+
+  const handleHomeUpload = async (file?: File, fromScanner = false): Promise<string | undefined> => {
+    if (!file) return;
+    setHomeUploadError('');
+    const fail = (message: string) => { if (!fromScanner) setHomeUploadError(message); return message; };
+    const closeScannerForFile = () => { if (fromScanner) { setScannerOpen(false); setScannerInitialFiles(null); setAppendTargetDocId(null); } };
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    if (file.size === 0 || file.size > 20 * 1024 * 1024) {
+      return fail('Choose a non-empty file of 20 MB or less.');
+    }
+    if (ext === 'docx' || ext === 'txt') {
+      if (ext === 'txt' && file.size > 5 * 1024 * 1024) {
+        return fail('Plain text import is limited to 5 MB.');
+      }
+      closeScannerForFile();
+      setWriterInitialFile(file);
+      setActiveView('writer');
+    } else if (ext === 'pdf') {
+      // Existing PDF-to-images workflow. This is not native PDF text editing.
+      closeScannerForFile();
+      setToolsInitialPdf(file);
+      setToolsInitialId('pdf_to_images');
+      setActiveView('tools');
+    } else if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+      // Decode locally before entering the existing scan crop-review path.
+      // Corrupt or excessively large images should not leave a blank scanner.
+      const url = URL.createObjectURL(file);
+      try {
+        const image = await loadImage(url);
+        if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth * image.naturalHeight > 40_000_000) {
+          throw new Error('Choose an image no larger than 40 megapixels.');
+        }
+        openScanner({ mode: 'auto', files: [file] });
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : 'Could not decode this image.');
+      } finally { URL.revokeObjectURL(url); }
+    } else {
+      return fail('Unsupported file. Choose DOCX, TXT, PDF, JPEG, PNG or WebP.');
+    }
   };
 
   const handleUpdateDocument = (nextDoc: ScanDocument) => {
@@ -663,6 +710,7 @@ export default function App() {
   const navigateTopOrBottom = (view: ActiveWorkspaceView) => {
     if (view === 'tools') {
       setToolsInitialId(null);
+      setToolsInitialPdf(null);
     }
     if (view === 'library') {
       setLibraryInitialFolder('all');
@@ -682,6 +730,7 @@ export default function App() {
 
   const hideMainChrome =
     activeView === 'editor' ||
+    activeView === 'writer' ||
     activeView === 'project' ||
     activeView === 'settings' ||
     isInfoView;
@@ -694,14 +743,21 @@ export default function App() {
           : 'flex min-h-[100dvh] flex-col overflow-x-clip bg-surface-muted text-ink'
       }${appSettings.reduceMotion ? ' motion-reduce' : ''}`}
     >
+      <input type="file" data-testid="home-upload-input" aria-label="Choose a local document" ref={homeUploadRef}
+        accept=".docx,.txt,.pdf,.jpg,.jpeg,.png,.webp" className="hidden"
+        onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void handleHomeUpload(file); }} />
       <TopBar
         activeView={activeView}
         hideAll={hideMainChrome}
         onNavigate={navigateTopOrBottom}
         onOpenNewScan={() => openScanner({ mode: 'auto' })}
+        onUploadDocument={() => homeUploadRef.current?.click()}
       />
 
       <OfflineIndicator />
+      {homeUploadError && <div role="alert" className="mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-3xl items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-text">
+        <span>{homeUploadError}</span><button type="button" className="font-semibold underline cursor-pointer" onClick={() => setHomeUploadError('')}>Dismiss</button>
+      </div>}
 
       <Suspense fallback={<ViewFallback />}>
         {loading ? (
@@ -798,12 +854,16 @@ export default function App() {
             }}
           />
         </ErrorBoundary>
+      ) : activeView === 'writer' ? (
+        <ErrorBoundary><WriterView initialFile={writerInitialFile} onInitialFileHandled={() => setWriterInitialFile(null)} onExit={() => { setWriterInitialFile(null); setActiveView('library'); }} /></ErrorBoundary>
       ) : activeView === 'tools' ? (
         <ToolsView
           key={`tools-${toolsInitialId || 'hub'}`}
           documents={documents}
           favoriteTools={appSettings.favoriteTools}
           initialToolId={toolsInitialId}
+          initialPdfFile={toolsInitialPdf}
+          onInitialPdfHandled={() => setToolsInitialPdf(null)}
           onToggleFavoriteTool={handleToggleFavoriteTool}
           onLaunchIdStudio={() => setActiveView('id_studio')}
           onLaunchSignatureStudio={() => setLibrarySignatureModalOpen(true)}
@@ -888,6 +948,7 @@ export default function App() {
           onEditProject={(doc) => setEditingProjectDoc(doc)}
           onDeleteDocument={handleDeleteDocument}
           onStartNewScan={() => openScanner({ mode: 'auto' })}
+          onOpenWriter={() => setActiveView('writer')}
           onOpenIdStudio={() => setActiveView('id_studio')}
           onOpenToolsSpace={handleOpenToolShortcut}
           onCreateSignature={() => setLibrarySignatureModalOpen(true)}
@@ -919,6 +980,7 @@ export default function App() {
               setScannerInitialFiles(null);
               setAppendTargetDocId(null);
             }}
+            onUploadDocument={file => handleHomeUpload(file, true)}
             onCompletePages={handleCompleteScannedPages}
             onCompleteIdPair={handleCompleteIdPair}
             onQrFileReceived={(payload) => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, FolderOpen, Grid2x2, User } from 'lucide-react';
+import { FolderOpen, Grid2x2, Plus, User } from 'lucide-react';
 import type { ActiveWorkspaceView } from '../types/scanner';
 import { useHaptics } from '../hooks/useHaptics';
 
@@ -17,6 +17,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
   const haptics = useHaptics();
 
   if (
+    activeView === 'writer' ||
     activeView === 'editor' ||
     activeView === 'project' ||
     activeView === 'settings' ||
@@ -67,19 +68,11 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           <span className="mt-0.5 text-[11px] font-semibold tracking-tight">Tools</span>
         </button>
 
-        {/* Tactile CamScanner-style camera shutter button */}
         <div className="flex items-center justify-center">
-          <button
-            type="button"
-            data-testid="mobile-nav-scan"
-            onClick={() => {
-              haptics.shutter();
-              onOpenNewScan();
-            }}
-            aria-label="Scan new document"
-            className="flex h-12 w-12 -mt-3 items-center justify-center rounded-2xl bg-accent text-white shadow-lg shadow-teal-600/30 active:scale-95 transition-transform cursor-pointer"
-          >
-            <Camera className="h-5 w-5" aria-hidden="true" />
+          <button type="button" data-testid="mobile-nav-scan" aria-label="Scan new document"
+            onClick={() => { haptics.shutter(); onOpenNewScan(); }}
+            className="flex h-12 w-12 -mt-3 items-center justify-center rounded-2xl bg-accent text-white shadow-lg shadow-teal-600/30 active:scale-95 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <Plus className="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
 

@@ -29,9 +29,16 @@ Built for people who want a useful scanning tool without sending their files to 
 | **Read the text** | Extract text locally with OCR, including lists and tables. Copy it as plain text or Markdown. |
 | **Sign and mark up** | Add signatures, notes, highlights, shapes, and redaction overlays. |
 | **Make a PDF** | Combine and reorder pages. Choose the paper size, margins and compression. Export PDF, images, or Word-compatible documents. |
+| **Write a document** | Create and manage local drafts, edit text with headings, lists, tables, emphasis, color and highlights, then export a genuine DOCX or print to PDF. |
 | **Organize your scans** | Save projects, find text, star documents, and back up your workspace. |
 | **Transfer files offline** | Use QR File Beam to transfer files between devices, with a 5 MB limit. |
 | **Use the everyday tools** | Merge PDFs, turn images into PDFs, extract PDF pages, prepare ID card layouts, or make passport photos. |
+
+## Write and import
+
+On desktop, select **Write** for the document workspace or use **New → Upload document**. On mobile, the + button opens the scanner directly; use **Upload** there to choose a file. Images enter the scan crop workflow, PDFs open the PDF-to-images tool (rasterized pages can be saved in the library), and DOCX/TXT files open as editable local copies. Your original files stay untouched.
+
+The writer supports everyday document formatting and locally saved drafts. Complex Word layouts, embedded images, and arbitrary PDF text editing are not supported by this initial writer. Its individual draft backup is separate from the scan-workspace backup; export a backup before clearing site data.
 
 ## The scanning workflow
 
@@ -105,7 +112,7 @@ GitHub Actions checks the locked install, types, tests and build before changes 
 
 Document processing and OCR run in the browser, and your workspace is stored on that browser and origin. The app may require a connection on first load and to fetch OCR language assets before offline use. Keep backups; clearing browser storage, changing the site address or switching devices does not automatically carry your documents over.
 
-For sensitive documents, verify that an exported redaction covers the intended content, including any searchable text. The current Word-compatible export uses HTML in a `.doc` download, not a native DOCX file.
+For sensitive documents, verify that an exported redaction covers the intended content, including any searchable text. The scan/OCR Word-compatible export uses HTML in a `.doc` download; the separate writer exports genuine `.docx` files.
 
 ## Contributing
 

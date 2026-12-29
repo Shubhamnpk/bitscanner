@@ -22,6 +22,8 @@ export async function renderPdfFileToImages(
     scale?: number;
     format?: 'png' | 'jpeg';
     onProgress?: (current: number, total: number) => void;
+    maxPages?: number;
+    maxTotalPixels?: number;
   }
 ): Promise<RenderedPdfPageImage[]> {
   const scale = options?.scale ?? 2.0;
@@ -30,33 +32,43 @@ export async function renderPdfFileToImages(
 
   const arrayBuffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
-  const pdf = await loadingTask.promise;
-  const total = pdf.numPages;
-  const results: RenderedPdfPageImage[] = [];
+  try {
+    const pdf = await loadingTask.promise;
+    const total = pdf.numPages;
+    if (options?.maxPages && total > options.maxPages) throw new Error(`This upload is limited to ${options.maxPages} PDF pages.`);
+    const results: RenderedPdfPageImage[] = [];
+    let totalPixels = 0;
 
-  for (let p = 1; p <= total; p++) {
-    const page = await pdf.getPage(p);
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(viewport.width));
-    canvas.height = Math.max(1, Math.round(viewport.height));
-    const ctx = canvas.getContext('2d');
-    if (!ctx) continue;
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-    results.push({
-      pageNumber: p,
-      dataUrl: canvas.toDataURL(mime, format === 'jpeg' ? 0.92 : undefined),
-      width: canvas.width,
-      height: canvas.height,
-    });
-    options?.onProgress?.(p, total);
-  }
-
-  return results;
+    for (let p = 1; p <= total; p++) {
+      const page = await pdf.getPage(p);
+      try {
+        const viewport = page.getViewport({ scale });
+        const width = Math.max(1, Math.round(viewport.width));
+        const height = Math.max(1, Math.round(viewport.height));
+        totalPixels += width * height;
+        if (options?.maxTotalPixels && (!Number.isFinite(totalPixels) || totalPixels > options.maxTotalPixels)) {
+          throw new Error('These PDF pages exceed the safe rendering size. Try a shorter or smaller PDF.');
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Could not create the PDF page canvas.');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+        results.push({
+          pageNumber: p,
+          dataUrl: canvas.toDataURL(mime, format === 'jpeg' ? 0.92 : undefined),
+          width: canvas.width,
+          height: canvas.height,
+        });
+        canvas.width = canvas.height = 0;
+        options?.onProgress?.(p, total);
+      } finally { page.cleanup(); }
+    }
+    return results;
+  } finally { await loadingTask.destroy(); }
 }
 
 /**
