@@ -1,107 +1,120 @@
+<div align="center">
+
+<img src="public/pwa-192x192.png" width="84" height="84" alt="BitScanner icon" />
+
 # BitScanner
 
-> A private, client-side, offline-first document scanner and studio PWA built with React 19, TypeScript, and Tailwind CSS.
+**A document scanner that keeps your documents yours.**
 
-BitScanner turns any modern web browser into a full-featured document scanning and export workstation. It runs entirely inside your browser using WebAssembly, Web Workers, and HTML5 Canvas—ensuring that your documents, scans, signatures, and credentials never touch a remote server.
+Scan, straighten, clean up, sign, and export documents from your browser.
+Built for people who want a useful scanning tool without sending their files to a cloud service.
 
----
+[Open BitScanner](https://bitscan.bitnepal.net/) · [Get started](#get-started) · [Report an issue](https://github.com/Shubhamnpk/bitscanner/issues)
 
-## Key Capabilities
+[![CI](https://github.com/Shubhamnpk/bitscanner/actions/workflows/ci.yml/badge.svg)](https://github.com/Shubhamnpk/bitscanner/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-0D9488?style=flat-square)](LICENSE)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Bun](https://img.shields.io/badge/Bun-1.4.4-191919?style=flat-square&logo=bun&logoColor=white)](https://bun.sh/)
+[![PWA](https://img.shields.io/badge/Installable-PWA-0D9488?style=flat-square)](https://web.dev/learn/pwa/)
 
-### 📷 Smart Camera & Quad Detection
-- **Real-Time Edge Detection**: Live computer-vision edge detector with convex hull quad analysis, corner smoothing, and perspective rectification.
-- **Auto Capture & Multi-Page Scanning**: Automatically detects steady pages and triggers captures, or batch-scans multi-page documents seamlessly.
-- **Dedicated Capture Modes**: Document scan, Dual-sided ID card layout, Book spread split, and QR Code detection.
+</div>
 
-### 🎨 Studio Document Editor
-- **Color Filters**: Magic Color enhancement, crisp B&W binarization, Grayscale, and Original finish.
-- **Markup & Annotations**: Ink pen, text stamps, highlighters, shape callouts (rectangles, circles, arrows, lines), and blackout/whiteout redactions.
-- **Signature Studio**: Create, save, and overlay digital signatures directly onto documents with customizable ink and opacity.
+## What you can do
 
-### ⚡ Client-Side OCR & Layout Reconstruction
-- **In-Browser Tesseract Engine**: Local OCR recognition supporting English, Spanish, French, and German without external API calls.
-- **Intelligent Layout Parsing**: Distinguishes headings, bullet lists, key-value metadata, and multi-column tables.
-- **Structured Data Export**: Copy extracted text as plain text or formatted Markdown tables.
+| | |
+| :--- | :--- |
+| **Scan a document** | Capture with the camera or import photos. Detect the edges, adjust the corners, and straighten the page. |
+| **Clean up the image** | Use Magic Color, Magic HD, black-and-white, grayscale, or manual adjustments for lighting and clarity. |
+| **Read the text** | Extract text locally with OCR, including lists and tables. Copy it as plain text or Markdown. |
+| **Sign and mark up** | Add signatures, notes, highlights, shapes, and redaction overlays. |
+| **Make a PDF** | Combine and reorder pages. Choose the paper size, margins and compression. Export PDF, images, or Word-compatible documents. |
+| **Organize your scans** | Save projects, find text, star documents, and back up your workspace. |
+| **Transfer files offline** | Use QR File Beam to transfer files between devices, with a 5 MB limit. |
+| **Use the everyday tools** | Merge PDFs, turn images into PDFs, extract PDF pages, prepare ID card layouts, or make passport photos. |
 
-### 📡 Offline QR File Beam
-- **Optical Transfer**: Stream documents or files up to 5 MB directly between devices using high-density animated QR codes.
-- **Zero Internet Required**: Transmit data screen-to-camera with CRC error checking, duplicate resilience, and automatic chunk reassembly.
+## The scanning workflow
 
-### 🛠️ PDF & Image Utility Suite
-- **Images to PDF**: Combine multiple scans or photos into a unified PDF with customizable paper formats (A4, Letter, Fit).
-- **PDF to Images**: Extract pages from existing PDFs into high-resolution PNG or JPEG images.
-- **Passport Photo Maker**: Generate standard 35x45mm or 2x2in portrait photos with background presets on printable 4x6" and A4 sheets.
-- **Merge PDFs**: Combine multiple PDF files client-side.
+```mermaid
+flowchart LR
+    A[Camera or photo] --> B[Find page corners]
+    B --> C[Perspective correction]
+    C --> D[Image enhancement]
+    D --> E[OCR and markup]
+    E --> F[PDF or image export]
+    D --> G[(Local workspace)]
+```
 
----
+The camera uses a fast preview for edge detection; final processing is a separate step. The [scan quality experiment](docs/scan-quality-prototype.md) documents a High Resolution PDF prototype, its measured improvements, and the cases that still need testing.
 
-## Tech Stack
+## Get started
 
-- **Framework**: [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- **Bundler & Tooling**: [Vite](https://vite.dev/) + [Tailwind CSS v4](https://tailwindcss.com/)
-- **PWA & Offline**: [Vite PWA Plugin](https://vite-pwa-org.netlify.app/) + Service Workers
-- **OCR Engine**: [Tesseract.js](https://tesseract.projectnaptha.com/) (WebAssembly & Web Workers)
-- **PDF Processing**: [PDF.js](https://mozilla.github.io/pdf.js/) & [jsPDF](https://github.com/parallax/jsPDF)
-- **QR Optical Transfer**: [qrcode](https://github.com/soldair/node-qrcode) & [jsQR](https://github.com/cozmo/jsQR)
-- **Icons**: [Lucide React](https://lucide.dev/)
+You need [Node.js 22.x](https://nodejs.org/) and [Bun 1.4.4](https://bun.sh/). The repository uses one Bun lockfile for reproducible installs.
 
----
-
-## Getting Started
-
-### Prerequisites
-- Node.js (v18+) or [Bun](https://bun.sh/) (v1.0+)
-
-### Installation
-
-```bash
-# Clone the repository
+```sh
 git clone https://github.com/Shubhamnpk/bitscanner.git
 cd bitscanner
 
-# Install dependencies
-bun install
-# or
-npm install
-```
-
-### Development Server
-
-```bash
+bun install --frozen-lockfile
 bun run dev
-# or
-npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [localhost:3000](http://localhost:3000). Allow camera access to scan directly, or import an image instead.
 
-### Running Tests
+| Command | What it does |
+| :--- | :--- |
+| `bun run dev` | Start the development server |
+| `bun run test` | Run the test suite |
+| `bun run lint` | Check TypeScript |
+| `bun run build` | Build the production app into `dist/` |
+| `bun run preview` | Preview the production build locally |
+| `bun run cloudflare:check` | Validate the Workers deployment locally without publishing |
 
-```bash
-bun test
+## Under the hood
+
+| Layer | Stack |
+| :--- | :--- |
+| Interface | [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/), [Lucide](https://lucide.dev/) |
+| Image processing | Canvas, projective geometry and local image filters |
+| OCR | [Tesseract.js](https://github.com/naptha/tesseract.js), WebAssembly, Web Workers |
+| PDF | [jsPDF](https://github.com/parallax/jsPDF) and [PDF.js](https://mozilla.github.io/pdf.js/) |
+| Storage and offline support | IndexedDB, LocalStorage and service workers via [Vite PWA](https://vite-pwa-org.netlify.app/) |
+| QR transfer | [qrcode](https://github.com/soldair/node-qrcode), [jsQR](https://github.com/cozmo/jsQR) |
+| Build and test | [Bun](https://bun.sh/), [Vite](https://vite.dev/), GitHub Actions |
+
+```text
+src/
+  components/   Camera, document editor, library and tools
+  utils/        Geometry, filters, OCR, storage and export
+  types/        Scanner and document models
+  assets/       Icons and demo images
+public/         PWA icons and static assets
+docs/           Experiments and technical notes
 ```
 
-### Building for Production
+## Deployment
 
-```bash
-bun run build
-# or
-npm run build
-```
+BitScanner builds to a static web application. No application server is required for the scan workflow.
 
-The production output will be generated in the `dist/` directory.
+- **Vercel:** the repository's `vercel.json` specifies Bun for dependency installation and the build.
+- **Cloudflare Workers:** `wrangler.jsonc` serves the built files from `dist/`, including SPA navigation. The Worker is named `bitscanner`. Workers Builds can use the default deploy and preview commands with the committed config; its Wrangler build hook runs Bun. Leave any separate dashboard build command empty to avoid building twice. If installation is overridden, use `bun install --frozen-lockfile` with Bun 1.4.4. Preview branches should upload a version, rather than deploy it to production.
 
----
+GitHub Actions checks the locked install, types, tests and build before changes are merged.
 
-## Privacy & Security
+## Your files, your device
 
-BitScanner is engineered around strict local-first privacy:
-- **100% Client-Side**: All document processing, OCR, perspective transformation, and PDF compilation take place inside the browser's sandbox.
-- **No Cloud Uploads**: Scanned documents and personal signatures are saved locally in browser storage (IndexedDB / LocalStorage).
-- **Offline Capable**: The application is an installable PWA that functions entirely without an active internet connection.
+Document processing and OCR run in the browser, and your workspace is stored on that browser and origin. The app may require a connection on first load and to fetch OCR language assets before offline use. Keep backups; clearing browser storage, changing the site address or switching devices does not automatically carry your documents over.
 
----
+For sensitive documents, verify that an exported redaction covers the intended content, including any searchable text. The current Word-compatible export uses HTML in a `.doc` download, not a native DOCX file.
 
-## License
+## Contributing
 
-This project is licensed under the [MIT License](LICENSE).
+Found something rough? [Open an issue](https://github.com/Shubhamnpk/bitscanner/issues) with your device/browser, reproduction steps and a non-sensitive sample if it helps. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+BitScanner is open source under the [MIT License](LICENSE).
+
+<div align="center">
+
+**Made for everyday documents. Built in Nepal.**
+
+</div>
