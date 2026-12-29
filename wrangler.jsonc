@@ -8,5 +8,6 @@
   },
   "build": {
     "command": "bun run build"
-  }
+  },
+  "previews": {}
 }

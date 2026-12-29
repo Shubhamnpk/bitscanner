@@ -97,7 +97,7 @@ docs/           Experiments and technical notes
 BitScanner builds to a static web application. No application server is required for the scan workflow.
 
 - **Vercel:** the repository's `vercel.json` specifies Bun for dependency installation and the build.
-- **Cloudflare Workers:** `wrangler.jsonc` serves the built files from `dist/`, including SPA navigation. The Worker is named `bitscanner`. Workers Builds can use the default deploy and preview commands with the committed config; its Wrangler build hook runs Bun. Leave any separate dashboard build command empty to avoid building twice. If installation is overridden, use `bun install --frozen-lockfile` with Bun 1.4.4. Preview branches should upload a version, rather than deploy it to production.
+- **Cloudflare Workers:** `wrangler.jsonc` serves the built files from `dist/`, including SPA navigation. The Worker is named `bitscanner`. Workers Builds can use the default deploy and preview commands with the committed config; its Wrangler build hook runs Bun. Leave any separate dashboard build command empty to avoid building twice. If installation is overridden, use `bun install --frozen-lockfile` with Bun 1.4.4. Preview branches use `wrangler preview`; the empty `previews` block enables isolated previews without production bindings.
 
 GitHub Actions checks the locked install, types, tests and build before changes are merged.
 
