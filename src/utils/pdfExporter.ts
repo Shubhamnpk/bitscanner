@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import type { ExportOptions, ScanDocument, ScannedPage } from '../types/scanner';
 import { loadImage, processPagePipeline } from './imageProcessor';
+import { renderHighQualityExport } from './highQualityExport';
 import {
   buildOcrMarkdownText,
   buildWordExportHtml,
@@ -109,7 +110,7 @@ export async function exportDocumentAsPdf(
   for (let i = 0; i < selectedPages.length; i++) {
     onProgress?.(i + 1, selectedPages.length);
     const page = selectedPages[i];
-    const rendered = await renderFinalPageDataUrl(page, maxDim, jpeg, false);
+    const rendered = (options.quality === 'high' ? await renderHighQualityExport(page) : null) ?? await renderFinalPageDataUrl(page, maxDim, jpeg, false);
     const isImgLandscape = rendered.width > rendered.height;
 
     let pageW: number;

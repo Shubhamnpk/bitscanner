@@ -19,6 +19,7 @@ import {
   type ScanCornerHint,
 } from './cvGeometry';
 import { applyPaperFinish, estimatePaperGains } from './magicColor';
+import { normalizeScanLighting } from './scanQuality';
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -206,25 +207,22 @@ export function captureVisibleFeedFrame(
 /**
  * Performs exact projective perspective dewarp using inverse 3x3 homography + bilinear sampling.
  */
-export async function perspectiveDewarp(
+export async function perspectiveDewarpCanvas(
   src: string,
   quad: QuadCorners,
-  maxDim = 1500
-): Promise<{ dataUrl: string; width: number; height: number }> {
+  maxDim = 1500,
+  sourceMaxDim = 1800
+): Promise<HTMLCanvasElement> {
   const img = await loadImage(src);
 
   // If the user selected full frame (no crop), bypass homography warping entirely
   // to preserve 100% of the original photo from edge to edge without any cropping!
   if (isFullFrameQuad(quad)) {
     const canvas = drawToCanvas(img, maxDim);
-    return {
-      dataUrl: canvas.toDataURL('image/jpeg', 0.94),
-      width: canvas.width,
-      height: canvas.height,
-    };
+    return canvas;
   }
 
-  const srcCanvas = drawToCanvas(img, 1800);
+  const srcCanvas = drawToCanvas(img, sourceMaxDim);
   const sw = srcCanvas.width;
   const sh = srcCanvas.height;
 
@@ -253,7 +251,7 @@ export async function perspectiveDewarp(
   const dstCtx = dstCanvas.getContext('2d', { willReadFrequently: true });
 
   if (!srcCtx || !dstCtx) {
-    return { dataUrl: src, width: sw, height: sh };
+    throw new Error('Perspective canvas unavailable');
   }
 
   const srcData = srcCtx.getImageData(0, 0, sw, sh).data;
@@ -305,11 +303,17 @@ export async function perspectiveDewarp(
   }
 
   dstCtx.putImageData(outImg, 0, 0);
-  return {
-    dataUrl: dstCanvas.toDataURL('image/jpeg', 0.93),
-    width: dw,
-    height: dh,
-  };
+  srcCanvas.width = 0;
+  srcCanvas.height = 0;
+  return dstCanvas;
+}
+
+export async function perspectiveDewarp(src: string, quad: QuadCorners, maxDim = 1500): Promise<{ dataUrl: string; width: number; height: number }> {
+  const canvas = await perspectiveDewarpCanvas(src, quad, maxDim);
+  const result = { dataUrl: canvas.toDataURL('image/jpeg', isFullFrameQuad(quad) ? 0.94 : 0.93), width: canvas.width, height: canvas.height };
+  canvas.width = 0;
+  canvas.height = 0;
+  return result;
 }
 
 /**
@@ -668,11 +672,13 @@ export async function processPagePipeline(
     watermark?: WatermarkConfig;
     includeOverlays?: boolean;
     backgroundColor?: string;
+    sourceCanvas?: HTMLCanvasElement;
+    highQuality?: boolean;
+    jpegQuality?: number;
   }
 ): Promise<{ dataUrl: string; width: number; height: number }> {
   const maxDim = options?.maxDim ?? 1400;
-  const img = await loadImage(croppedDataUrl);
-  const baseCanvas = drawToCanvas(img, maxDim);
+  const baseCanvas = options?.sourceCanvas ?? drawToCanvas(await loadImage(croppedDataUrl), maxDim);
 
   // Rotate & flip first into working canvas
   const isRotated90 = rotation === 90 || rotation === 270;
@@ -720,7 +726,9 @@ export async function processPagePipeline(
           ? Math.max(72, adjustments.shadowRemoval)
           : adjustments.shadowRemoval;
 
-  if (effectiveShadowStrength > 0) {
+  if (effectiveShadowStrength > 0 && options?.highQuality) {
+    normalizeScanLighting(data, w, h, effectiveShadowStrength);
+  } else if (effectiveShadowStrength > 0) {
     const bg = computeIlluminationMap(data, w, h);
     const alpha = clamp(effectiveShadowStrength / 100, 0, 1);
     for (let i = 0, j = 0; i < data.length; i += 4, j += 3) {
@@ -852,7 +860,7 @@ export async function processPagePipeline(
   return {
     dataUrl: wantsTransparent
       ? workCanvas.toDataURL('image/png')
-      : workCanvas.toDataURL('image/jpeg', 0.92),
+      : workCanvas.toDataURL('image/jpeg', options?.jpegQuality ?? 0.92),
     width: w,
     height: h,
   };
